@@ -23,3 +23,6 @@ Thumbs.db
 
 ### Env ###
 .env
+
+### Local build scratch ###
+verify-output.txt
