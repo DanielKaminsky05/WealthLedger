@@ -5,9 +5,7 @@ portfolios: advisors, clients, accounts, securities, trades, derived positions, 
 summaries with drift against a risk-profile target mix. Built as a focused demonstration of Java,
 Spring, SQL, security, testing and CI.
 
-[![CI](https://github.com/OWNER/WealthLedger/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/WealthLedger/actions/workflows/ci.yml)
-
-> Replace `OWNER` in the badge URL with your GitHub account once pushed.
+[![CI](https://github.com/DanielKaminsky05/WealthLedger/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielKaminsky05/WealthLedger/actions/workflows/ci.yml)
 
 ## What it does
 
