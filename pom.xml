@@ -20,7 +20,7 @@
     <properties>
         <java.version>21</java.version>
         <springdoc.version>2.6.0</springdoc.version>
-        <testcontainers.version>1.20.3</testcontainers.version>
+        <testcontainers.version>1.20.6</testcontainers.version>
         <jacoco.version>0.8.12</jacoco.version>
     </properties>
 
@@ -122,6 +122,11 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <argLine>@{surefireArgLine}</argLine>
+                    <!-- docker-java otherwise negotiates API 1.32, which newer Docker engines
+                         (min API 1.40) reject. This forces a compatible version. -->
+                    <systemPropertyVariables>
+                        <api.version>1.44</api.version>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
 
@@ -131,6 +136,9 @@
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <argLine>@{failsafeArgLine}</argLine>
+                    <systemPropertyVariables>
+                        <api.version>1.44</api.version>
+                    </systemPropertyVariables>
                 </configuration>
                 <executions>
                     <execution>
