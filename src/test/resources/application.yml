@@ -1,0 +1,19 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+# Testcontainers supplies the datasource via @ServiceConnection, so no static URL here.
+app:
+  batch:
+    price-load:
+      enabled: false
+      resource: classpath:data/prices.csv
+      cron: "-"
+
+logging:
+  level:
+    com.wealthledger.portfolio: INFO

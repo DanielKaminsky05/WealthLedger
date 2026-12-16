@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: portfolio-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/portfolio}
+    username: ${SPRING_DATASOURCE_USERNAME:portfolio}
+    password: ${SPRING_DATASOURCE_PASSWORD:portfolio}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Nightly price-load batch job. Cron is overridable; default 02:00 every day.
+app:
+  batch:
+    price-load:
+      cron: ${APP_BATCH_PRICE_LOAD_CRON:0 0 2 * * *}
+      resource: classpath:data/prices.csv
+      enabled: ${APP_BATCH_PRICE_LOAD_ENABLED:true}
+
+logging:
+  level:
+    com.wealthledger.portfolio: INFO
+    org.flywaydb: INFO
