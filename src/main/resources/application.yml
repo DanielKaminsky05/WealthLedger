@@ -31,6 +31,12 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+  info:
+    build:
+      enabled: true
+    git:
+      enabled: true
+      mode: full
 
 # Nightly price-load batch job. Cron is overridable; default 02:00 every day.
 app:
