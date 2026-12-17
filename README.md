@@ -124,7 +124,13 @@ curl -u advisor1:advisor123 http://localhost:8080/clients/1/summary
 
 # Audit trail (ADMIN only)
 curl -u admin:admin123 "http://localhost:8080/audit?entity=Trade&entityId=51"
+
+# Build & git metadata (public)
+curl http://localhost:8080/actuator/info
 ```
+
+Every response carries an `X-Request-Id` header (generated if absent) that is also written to the
+log line for that request, so a call can be traced end to end.
 
 ## Tests & coverage
 
@@ -146,8 +152,8 @@ This runs the Mockito unit tests (Surefire) and the Testcontainers integration/s
 | Metric | Value |
 |--------|-------|
 | REST endpoints | 27 |
-| Tests | 69 (49 unit + 20 integration/security), all passing |
-| Line coverage (JaCoCo) | ~73% line / ~71% instruction |
+| Tests | 92 (53 unit + 39 integration/security), all passing |
+| Line coverage (JaCoCo) | ~87% line / ~86% instruction |
 | Flyway migrations / tables | 2 / 8 |
 | Batch rows per run | 23 processed → 20 updated, 3 rejected |
 
