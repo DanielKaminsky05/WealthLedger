@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 public class OpenApiConfig {
 
     private static final String BASIC_AUTH = "basicAuth";
+    private static final String BEARER_AUTH = "bearerAuth";
 
     @Bean
     public OpenAPI portfolioOpenAPI() {
@@ -20,13 +21,20 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("WealthLedger Portfolio API")
                         .description("Manage client investment portfolios: clients, accounts, securities, "
-                                + "trades, positions and allocation summaries.")
+                                + "trades, positions, realized P&L and allocation summaries. "
+                                + "Authenticate with HTTP Basic or a JWT from POST /auth/login.")
                         .version("1.0.0")
                         .license(new License().name("MIT")))
-                .addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH))
-                .components(new Components().addSecuritySchemes(BASIC_AUTH,
-                        new SecurityScheme()
-                                .type(SecurityScheme.Type.HTTP)
-                                .scheme("basic")));
+                .addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH).addList(BEARER_AUTH))
+                .components(new Components()
+                        .addSecuritySchemes(BASIC_AUTH,
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("basic"))
+                        .addSecuritySchemes(BEARER_AUTH,
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("bearer")
+                                        .bearerFormat("JWT")));
     }
 }

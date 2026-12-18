@@ -38,8 +38,14 @@ management:
       enabled: true
       mode: full
 
-# Nightly price-load batch job. Cron is overridable; default 02:00 every day.
 app:
+  security:
+    jwt:
+      # Dev-only default secret; override APP_SECURITY_JWT_SECRET in any real environment.
+      # Must be at least 32 bytes for HS256.
+      secret: ${APP_SECURITY_JWT_SECRET:change-me-dev-secret-change-me-dev-secret-0123456789}
+      expiration-minutes: ${APP_SECURITY_JWT_EXPIRATION_MINUTES:60}
+  # Nightly price-load batch job. Cron is overridable; default 02:00 every day.
   batch:
     price-load:
       cron: ${APP_BATCH_PRICE_LOAD_CRON:0 0 2 * * *}
