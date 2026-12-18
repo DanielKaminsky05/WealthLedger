@@ -18,8 +18,12 @@ Spring, SQL, security, testing and CI.
   P&L and % of the account.
 - **Client summary**: `GET /clients/{id}/summary` returns total value, asset-class allocation %, and
   drift versus the risk profile's target mix.
-- **Security**: HTTP Basic with roles `ADMIN`, `ADVISOR`, `CLIENT`. An advisor sees only their own
-  clients; a client sees only their own accounts — enforced in the **service layer** and tested.
+- **Security**: roles `ADMIN`, `ADVISOR`, `CLIENT` via **HTTP Basic or JWT** (`POST /auth/login`
+  issues a bearer token). An advisor sees only their own clients; a client sees only their own
+  accounts — enforced in the **service layer** and tested.
+- **Realized P&L**: settling a SELL writes a ledger entry (proceeds vs average cost);
+  `GET /accounts/{id}/realized-pnl` returns the ledger and running total. Accounts and trades use
+  optimistic locking (`@Version`) so concurrent settlement can't double-apply.
 - **Audit**: every write is recorded to an `audit_log` table.
 - **Nightly batch job**: a `@Scheduled` job loads prices from a CSV, updates securities, and logs
   how many rows it updated or rejected (bad rows are skipped, not fatal).
@@ -93,6 +97,13 @@ users below.
 ## Example requests
 
 ```bash
+# Log in to get a JWT, then call endpoints with the bearer token
+TOKEN=$(curl -s -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"advisor1","password":"advisor123"}' | jq -r .token)
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/clients
+
+# ...or just use HTTP Basic (both work)
 # List securities (any authenticated user)
 curl -u admin:admin123 http://localhost:8080/securities
 
@@ -121,6 +132,9 @@ curl -u advisor1:advisor123 http://localhost:8080/accounts/1/positions
 
 # Client summary: total value, allocation % and drift vs target mix
 curl -u advisor1:advisor123 http://localhost:8080/clients/1/summary
+
+# Realized P&L ledger and running total for an account
+curl -u advisor1:advisor123 http://localhost:8080/accounts/1/realized-pnl
 
 # Audit trail (ADMIN only)
 curl -u admin:admin123 "http://localhost:8080/audit?entity=Trade&entityId=51"
@@ -151,10 +165,10 @@ This runs the Mockito unit tests (Surefire) and the Testcontainers integration/s
 
 | Metric | Value |
 |--------|-------|
-| REST endpoints | 27 |
-| Tests | 92 (53 unit + 39 integration/security), all passing |
-| Line coverage (JaCoCo) | ~87% line / ~86% instruction |
-| Flyway migrations / tables | 2 / 8 |
+| REST endpoints | 29 |
+| Tests | 105 (56 unit + 49 integration/security), all passing |
+| Line coverage (JaCoCo) | ~88% line / ~88% instruction |
+| Flyway migrations / tables | 3 / 9 |
 | Batch rows per run | 23 processed → 20 updated, 3 rejected |
 
 ## Swagger UI
@@ -181,9 +195,10 @@ to demonstrate this.
 - **Security** (`EQUITY` / `FIXED_INCOME` / `CASH`, last price)
 - **Trade** (`BUY` / `SELL`, `PENDING` / `SETTLED` / `REJECTED`)
 - **Position** (derived from settled trades: quantity, average cost)
+- **RealizedPnl** (ledger entry per settled SELL: proceeds, cost basis, realized gain/loss)
 - **AuditLog** (who, action, entity, entityId, timestamp)
 
 ## Future work (out of scope here)
 
-Real-time market-data feeds, a front-end, JWT/OAuth2 instead of HTTP Basic, multi-tenant
-microservices and Kubernetes deployment.
+Real-time market-data feeds, a front-end, OAuth2 / refresh tokens on top of the current JWT auth,
+multi-tenant microservices and Kubernetes deployment.

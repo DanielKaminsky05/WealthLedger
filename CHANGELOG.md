@@ -6,10 +6,16 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 ### Added
+- JWT authentication: `POST /auth/login` issues a bearer token (HS256), accepted alongside HTTP
+  Basic via a `JwtAuthFilter`.
+- Realized P&L ledger: settling a SELL records proceeds vs average cost;
+  `GET /accounts/{id}/realized-pnl` returns the ledger and running total (Flyway `V3`).
+- Optimistic locking (`@Version`) on accounts and trades to prevent concurrent double-settlement,
+  surfaced as `409 CONCURRENT_MODIFICATION`.
 - Build and Git metadata exposed via `GET /actuator/info`.
 - Request correlation id (`X-Request-Id`) with per-request access logging.
 - `404 Not Found` handling for unknown endpoints, returned as the standard error body.
-- Expanded test coverage across CRUD, audit and error paths.
+- Expanded test coverage across CRUD, audit, auth, realized-P&L and error paths.
 
 ## [1.0.0] - 2026-12-16
 
