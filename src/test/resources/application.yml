@@ -8,6 +8,10 @@ spring:
 
 # Testcontainers supplies the datasource via @ServiceConnection, so no static URL here.
 app:
+  security:
+    jwt:
+      secret: test-secret-test-secret-test-secret-0123456789
+      expiration-minutes: 60
   batch:
     price-load:
       enabled: false

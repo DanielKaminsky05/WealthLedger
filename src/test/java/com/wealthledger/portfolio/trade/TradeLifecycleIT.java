@@ -43,7 +43,14 @@ class TradeLifecycleIT extends AbstractIntegrationTest {
 
     @Test
     void settleBuyUpdatesPositionsAndCash() throws Exception {
-        // Place a modest BUY: 10 AAPL @ 231 = 2310 gross, fits the 50000 starting cash.
+        // Capture cash before the trade so the assertion is independent of other tests' mutations.
+        MvcResult before = mockMvc.perform(get("/accounts/1").with(advisor1))
+                .andExpect(status().isOk())
+                .andReturn();
+        java.math.BigDecimal cashBefore = objectMapper.readTree(before.getResponse().getContentAsString())
+                .get("cashBalance").decimalValue();
+
+        // Place a modest BUY: 10 AAPL @ 231 = 2310 gross, fits the account's cash.
         MvcResult placed = mockMvc.perform(post("/accounts/1/trades")
                         .with(advisor1)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -77,13 +84,15 @@ class TradeLifecycleIT extends AbstractIntegrationTest {
         org.junit.jupiter.api.Assertions.assertEquals(0,
                 new java.math.BigDecimal("2315").compareTo(aapl.get("marketValue").decimalValue()));
 
-        // Account cash reduced by 10 * 231 = 2310 -> 50000 - 2310 = 47690.
+        // Account cash reduced by exactly 10 * 231 = 2310.
         MvcResult account = mockMvc.perform(get("/accounts/1").with(advisor1))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode accountBody = objectMapper.readTree(account.getResponse().getContentAsString());
+        java.math.BigDecimal cashAfter = accountBody.get("cashBalance").decimalValue();
         org.junit.jupiter.api.Assertions.assertEquals(0,
-                new java.math.BigDecimal("47690").compareTo(accountBody.get("cashBalance").decimalValue()));
+                cashBefore.subtract(new java.math.BigDecimal("2310")).compareTo(cashAfter),
+                "cash should drop by the trade's gross amount");
     }
 
     @Test

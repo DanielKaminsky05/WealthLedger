@@ -23,6 +23,7 @@ import com.wealthledger.portfolio.error.ConflictException;
 import com.wealthledger.portfolio.error.NotFoundException;
 import com.wealthledger.portfolio.repository.AccountRepository;
 import com.wealthledger.portfolio.repository.PositionRepository;
+import com.wealthledger.portfolio.repository.RealizedPnlRepository;
 import com.wealthledger.portfolio.repository.SecurityRepository;
 import com.wealthledger.portfolio.repository.TradeRepository;
 import com.wealthledger.portfolio.security.AccessGuard;
@@ -51,6 +52,7 @@ class TradeServiceTest {
     @Mock private TradeRepository tradeRepository;
     @Mock private PositionRepository positionRepository;
     @Mock private SecurityRepository securityRepository;
+    @Mock private RealizedPnlRepository realizedPnlRepository;
     @Mock private AccessGuard accessGuard;
     @Mock private CurrentUser currentUser;
     @Mock private AuditService auditService;
