@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 
 @Entity
@@ -30,6 +31,9 @@ public class Account {
 
     @Column(name = "cash_balance", nullable = false)
     private BigDecimal cashBalance = BigDecimal.ZERO;
+
+    @Version
+    private Long version;
 
     protected Account() {
     }

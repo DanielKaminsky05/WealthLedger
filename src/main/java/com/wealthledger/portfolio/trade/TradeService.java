@@ -3,6 +3,7 @@ package com.wealthledger.portfolio.trade;
 import com.wealthledger.portfolio.audit.AuditService;
 import com.wealthledger.portfolio.domain.Account;
 import com.wealthledger.portfolio.domain.Position;
+import com.wealthledger.portfolio.domain.RealizedPnl;
 import com.wealthledger.portfolio.domain.Trade;
 import com.wealthledger.portfolio.domain.TradeSide;
 import com.wealthledger.portfolio.domain.TradeStatus;
@@ -11,6 +12,7 @@ import com.wealthledger.portfolio.error.ConflictException;
 import com.wealthledger.portfolio.error.NotFoundException;
 import com.wealthledger.portfolio.repository.AccountRepository;
 import com.wealthledger.portfolio.repository.PositionRepository;
+import com.wealthledger.portfolio.repository.RealizedPnlRepository;
 import com.wealthledger.portfolio.repository.SecurityRepository;
 import com.wealthledger.portfolio.repository.TradeRepository;
 import com.wealthledger.portfolio.security.AccessGuard;
@@ -37,6 +39,7 @@ public class TradeService {
     private final TradeRepository tradeRepository;
     private final PositionRepository positionRepository;
     private final SecurityRepository securityRepository;
+    private final RealizedPnlRepository realizedPnlRepository;
     private final AccessGuard accessGuard;
     private final CurrentUser currentUser;
     private final AuditService auditService;
@@ -46,6 +49,7 @@ public class TradeService {
             TradeRepository tradeRepository,
             PositionRepository positionRepository,
             SecurityRepository securityRepository,
+            RealizedPnlRepository realizedPnlRepository,
             AccessGuard accessGuard,
             CurrentUser currentUser,
             AuditService auditService) {
@@ -53,6 +57,7 @@ public class TradeService {
         this.tradeRepository = tradeRepository;
         this.positionRepository = positionRepository;
         this.securityRepository = securityRepository;
+        this.realizedPnlRepository = realizedPnlRepository;
         this.accessGuard = accessGuard;
         this.currentUser = currentUser;
         this.auditService = auditService;
@@ -120,6 +125,15 @@ public class TradeService {
             Position position = positionRepository.findByAccountIdAndSymbol(accountId, trade.getSymbol())
                     .orElseThrow(() -> new BusinessRuleException("INSUFFICIENT_POSITION",
                             "No position in " + trade.getSymbol() + " for account " + accountId));
+
+            // Realized P&L versus the average cost of the shares being sold.
+            BigDecimal costBasis = position.getAvgCost().multiply(trade.getQuantity())
+                    .setScale(MONEY_SCALE, RoundingMode.HALF_UP);
+            BigDecimal proceeds = gross.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
+            BigDecimal realized = proceeds.subtract(costBasis);
+            realizedPnlRepository.save(new RealizedPnl(account, trade.getSymbol(), trade.getId(),
+                    trade.getQuantity(), proceeds, costBasis, realized));
+
             BigDecimal newQty = position.getQuantity().subtract(trade.getQuantity());
             if (newQty.compareTo(BigDecimal.ZERO) == 0) {
                 positionRepository.delete(position);
